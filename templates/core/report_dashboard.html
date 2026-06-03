@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #e9f2fb;
+            --bg-bottom: #f6f9fc;
+            --ink: #0b1f39;
+            --muted: #5f7187;
+            --line: rgba(120, 145, 170, 0.25);
+            --hero-start: #0b2a4a;
+            --hero-mid: #15466e;
+            --hero-end: #2b6f98;
+            --panel-glow: 0 14px 36px rgba(15, 44, 78, 0.09);
+            --students-accent: #2563eb;
+            --attendance-accent: #0ea5e9;
+            --enrollment-accent: #0d9488;
+            --classes-accent: #7c3aed;
+            --present-accent: #16a34a;
+            --late-accent: #d97706;
+            --absent-accent: #dc2626;
+            --excused-accent: #475569;
+        }
+        body {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 0%, rgba(14, 165, 233, 0.14), transparent 40%),
+                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            min-height: 100vh;
+        }
+        .page-shell {
+            max-width: 1180px;
+        }
+        .hero {
+            background: linear-gradient(130deg, var(--hero-start), var(--hero-mid) 50%, var(--hero-end));
+            color: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 22px 52px rgba(10, 32, 62, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .panel {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: var(--panel-glow);
+        }
+        .stat-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 24px rgba(15, 44, 78, 0.07);
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #94a3b8;
+        }
+        .stat-card.students::before { background: var(--students-accent); }
+        .stat-card.attendance::before { background: var(--attendance-accent); }
+        .stat-card.enrollments::before { background: var(--enrollment-accent); }
+        .stat-card.classes::before { background: var(--classes-accent); }
+        .stat-card.present::before { background: var(--present-accent); }
+        .stat-card.late::before { background: var(--late-accent); }
+        .stat-card.absent::before { background: var(--absent-accent); }
+        .stat-card.excused::before { background: var(--excused-accent); }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 14px 30px rgba(15, 44, 78, 0.12);
+        }
+        .stat-label {
+            color: #5a6f87;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 700;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .table thead th {
+            border-bottom: 1px solid #dbe7f5;
+            color: #43607f;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: #f3f8ff;
+        }
+        .table tbody tr {
+            vertical-align: middle;
+            border-bottom: 1px solid #ebf1f8;
+        }
+        .table tbody tr:hover {
+            background: #f8fbff;
+        }
+        .soft-badge {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid transparent;
+        }
+        .badge-present { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+        .badge-late { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+        .badge-absent { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+        .badge-excused { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+        .muted-copy {
+            color: var(--muted);
+        }
+        .btn-outline-light,
+        .btn-outline-secondary,
+        .btn-outline-primary {
+            border-width: 2px;
+            font-weight: 600;
+        }
+        .btn-outline-primary {
+            color: #1d4ed8;
+            border-color: #93c5fd;
+        }
+        .btn-outline-primary:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+        .btn-outline-secondary {
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        .btn-outline-secondary:hover {
+            background: #334155;
+            border-color: #334155;
+        }
+        @media (max-width: 767.98px) {
+            .hero {
+                padding: 24px;
+            }
+            .stat-value {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5 page-shell">
+    <div class="hero mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <p class="text-uppercase small mb-2" style="letter-spacing: 0.08em; color: #cbd5e1;">Analytics</p>
+                <h1 class="h2 fw-bold mb-2">Reports Dashboard</h1>
+                <p class="mb-0 text-light">Review student counts, attendance totals, and classroom summaries from one page.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'attendance_monitor' %}" class="btn btn-outline-light">Attendance Monitor</a>
+                <a href="{% url 'home' %}" class="btn btn-outline-light">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card students">
+                <div class="stat-label">Students</div>
+                <div class="stat-value">{{ student_count }}</div>
+                <div class="muted-copy">Active student records</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card attendance">
+                <div class="stat-label">Attendance Today</div>
+                <div class="stat-value">{{ today_attendance_count }}</div>
+                <div class="muted-copy">Marked attendance entries</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card enrollments">
+                <div class="stat-label">Enrollments</div>
+                <div class="stat-value">{{ enrollment_count }}</div>
+                <div class="muted-copy">All enrollment records</div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="stat-card classes">
+                <div class="stat-label">Classes</div>
+                <div class="stat-value">{{ classroom_count }}</div>
+                <div class="muted-copy">Active classroom records</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="panel p-4 h-100">
+                <div class="section-title mb-3">Attendance Status Summary</div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="stat-card present">
+                            <div class="stat-label">Present</div>
+                            <div class="stat-value">{{ present_count }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card late">
+                            <div class="stat-label">Late</div>
+                            <div class="stat-value">{{ late_count }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card absent">
+                            <div class="stat-label">Absent</div>
+                            <div class="stat-value">{{ absent_count }}</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-card excused">
+                            <div class="stat-label">Excused</div>
+                            <div class="stat-value">{{ excused_count }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 muted-copy">Total attendance records: {{ attendance_total }}</div>
+                <div class="mt-2 muted-copy">Active school year: {% if active_school_year %}{{ active_school_year.name }}{% else %}Not set{% endif %}</div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="panel p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 gap-3 flex-wrap">
+                    <div>
+                        <div class="section-title">Classroom Summary</div>
+                        <div class="muted-copy">Enrollment totals per active classroom.</div>
+                    </div>
+                    <a href="{% url 'class_list' %}" class="btn btn-outline-secondary btn-sm">Open Classes</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Level</th>
+                                <th>Enrollments</th>
+                                <th>Capacity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cls in classroom_summary %}
+                                <tr>
+                                    <td>{{ cls.name }}</td>
+                                    <td>{{ cls.level }}</td>
+                                    <td>{{ cls.enrollment_total }}</td>
+                                    <td>{{ cls.capacity }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-secondary">No classroom data available.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-3 flex-wrap">
+            <div>
+                <div class="section-title">Recent Attendance Records</div>
+                <div class="muted-copy">Latest attendance entries across students and classes.</div>
+            </div>
+            <a href="{% url 'attendance_monitor' %}" class="btn btn-outline-primary btn-sm">Open Full Attendance Monitor</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Class</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Time In</th>
+                        <th>Time Out</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in recent_attendance %}
+                        <tr>
+                            <td>{{ record.enrollment.student.full_name }}</td>
+                            <td>{{ record.enrollment.classroom.name }}</td>
+                            <td>{{ record.attendance_date|date:"M d, Y" }}</td>
+                            <td>
+                                <span class="soft-badge badge-{{ record.status }}">{{ record.get_status_display }}</span>
+                            </td>
+                            <td>{% if record.time_in %}{{ record.time_in|time:"g:i A" }}{% else %}<span class="text-secondary">-</span>{% endif %}</td>
+                            <td>{% if record.time_out %}{{ record.time_out|time:"g:i A" }}{% else %}<span class="text-secondary">-</span>{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-secondary">No attendance records available yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center py-4 mt-5" style="font-size:13px;color:#94a3b8;border-top:1px solid #e2e8f0;background:#f8fafc;">
+    &copy; 2026 <strong>The SoftWorks</strong>. All Rights Reserved.
+</footer>
+</body>
+</html>

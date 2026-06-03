@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt {{ payment.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #111827; margin: 0; padding: 24px; }
+        .sheet { max-width: 780px; margin: 0 auto; border: 1px solid #d1d5db; border-radius: 10px; padding: 20px; }
+        .row { display: flex; justify-content: space-between; gap: 20px; }
+        h1, h2, p { margin: 0; }
+        .muted { color: #6b7280; }
+        .line { border-top: 1px solid #d1d5db; margin: 14px 0; }
+        .detail { display: flex; justify-content: space-between; padding: 4px 0; }
+        .amount { font-size: 30px; font-weight: 700; color: #065f46; }
+        .print-controls { margin-top: 18px; }
+        @media print {
+            .print-controls { display: none; }
+            body { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="sheet">
+    <div class="row">
+        <div>
+            <h1>Payment Receipt</h1>
+            <p class="muted">Montessori School System</p>
+        </div>
+        <div style="text-align:right;">
+            <h2>Receipt #{{ payment.id }}</h2>
+            <p class="muted">Printed: {{ printed_on|date:"M d, Y g:i A" }}</p>
+        </div>
+    </div>
+
+    <div class="line"></div>
+
+    <div class="detail"><span>Student</span><strong>{{ billing.enrollment.student.full_name }}</strong></div>
+    <div class="detail"><span>Student ID</span><strong>{{ billing.enrollment.student.student_id }}</strong></div>
+    <div class="detail"><span>Invoice</span><strong>{{ billing.invoice_number }}</strong></div>
+    <div class="detail"><span>Classroom</span><strong>{{ billing.enrollment.classroom.name }}</strong></div>
+    <div class="detail"><span>School Year</span><strong>{{ billing.enrollment.school_year.name }}</strong></div>
+
+    <div class="line"></div>
+
+    <div class="detail"><span>Payment Date</span><strong>{{ payment.payment_date|date:"M d, Y" }}</strong></div>
+    <div class="detail"><span>Method</span><strong>{{ payment.get_method_display }}</strong></div>
+    <div class="detail"><span>Reference</span><strong>{{ payment.reference|default:"-" }}</strong></div>
+    <div class="detail"><span>Received By</span><strong>{{ payment.received_by|default:"-" }}</strong></div>
+
+    <div class="line"></div>
+
+    <p class="muted">Amount Received</p>
+    <p class="amount">{{ payment.amount|floatformat:2 }}</p>
+
+    <div class="line"></div>
+
+    <div class="detail"><span>Total Due</span><strong>{{ billing.total_due|floatformat:2 }}</strong></div>
+    <div class="detail"><span>Total Paid</span><strong>{{ billing.total_paid|floatformat:2 }}</strong></div>
+    <div class="detail"><span>Remaining Balance</span><strong>{{ billing.balance_due|floatformat:2 }}</strong></div>
+
+    <div class="print-controls">
+        <button onclick="window.print()">Print Receipt</button>
+    </div>
+</div>
+</body>
+</html>

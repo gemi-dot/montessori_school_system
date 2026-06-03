@@ -1,0 +1,25 @@
+# Optional SMS Provider Dependencies
+# Install only what you need based on your chosen SMS provider
+
+# For HTTP Gateway (Android SMS Gateway) - NO additional packages needed
+# Just use: SMS_PROVIDER = 'http_gateway'
+
+# For Twilio
+# Install with: pip install twilio
+# Get credentials from: https://www.twilio.com
+twilio==9.0.0
+
+# For Africa's Talking
+# Install with: pip install africastalking
+# Get credentials from: https://africastalking.com
+africastalking==1.2.5
+
+# For Nexmo/Vonage
+# Install with: pip install vonage
+# Get credentials from: https://dashboard.nexmo.com
+vonage==0.3.1
+
+# For background task processing (Optional - async SMS sending)
+# Install with: pip install celery redis
+# celery==5.3.0
+# redis==5.0.0

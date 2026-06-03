@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher List</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #e9f2fb;
+            --bg-bottom: #f6f9fc;
+            --ink: #0b1f39;
+            --muted: #5f7187;
+            --line: rgba(120, 145, 170, 0.25);
+            --hero-start: #0b2a4a;
+            --hero-mid: #15466e;
+            --hero-end: #2b6f98;
+            --panel-glow: 0 14px 36px rgba(15, 44, 78, 0.09);
+            --accent: #0d9488;
+        }
+        body {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 0%, rgba(14, 165, 233, 0.14), transparent 40%),
+                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            min-height: 100vh;
+        }
+        .page-shell {
+            max-width: 1100px;
+        }
+        .hero {
+            background: linear-gradient(130deg, var(--hero-start), var(--hero-mid) 50%, var(--hero-end));
+            color: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 22px 52px rgba(10, 32, 62, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .panel {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: var(--panel-glow);
+        }
+        .search-input,
+        .search-input:focus {
+            border-radius: 14px;
+            min-height: 48px;
+            box-shadow: none;
+            border-color: #c6d5e5;
+        }
+        .search-input:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+        }
+        .summary-badge {
+            background: #eef5ff;
+            color: #1e3a8a;
+            border: 1px solid #c6dafe;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .table thead th {
+            border-bottom: 1px solid #dbe7f5;
+            color: #43607f;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: #f3f8ff;
+        }
+        .table tbody tr {
+            vertical-align: middle;
+            border-bottom: 1px solid #ebf1f8;
+        }
+        .table tbody tr:hover {
+            background: #f8fbff;
+        }
+        .teacher-name {
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .teacher-meta {
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .employee-id-pill {
+            display: inline-block;
+            background: #ecfeff;
+            color: var(--accent);
+            border: 1px solid #99f6e4;
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .empty-state {
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+        .btn-outline-light,
+        .btn-outline-secondary,
+        .btn-primary {
+            font-weight: 600;
+        }
+        .btn-outline-secondary {
+            border-width: 2px;
+        }
+        @media (max-width: 767.98px) {
+            .hero {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5 page-shell">
+    <div class="hero mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <p class="text-uppercase small mb-2" style="letter-spacing: 0.08em; color: #cbd5e1;">Teacher Directory</p>
+                <h1 class="h2 fw-bold mb-2">Teacher List</h1>
+                <p class="mb-0 text-light">Search and review active teacher records from one place.</p>
+            </div>
+            <div>
+                <a href="{% url 'home' %}" class="btn btn-outline-light">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel p-4 p-md-5">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <h2 class="h4 mb-1">Directory Overview</h2>
+                <p class="text-secondary mb-0">Browse teachers by name, employee ID, or email.</p>
+            </div>
+            <div class="summary-badge">
+                {{ teachers|length }} teacher{{ teachers|length|pluralize }} found
+            </div>
+        </div>
+
+        <form method="get" action="" class="row g-3 align-items-center mb-4">
+            <div class="col-lg-8">
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control search-input"
+                    placeholder="Search by name, employee ID, or email"
+                    value="{{ query }}"
+                >
+            </div>
+            <div class="col-sm-6 col-lg-2 d-grid">
+                <button type="submit" class="btn btn-primary" style="min-height: 48px; border-radius: 14px;">Search</button>
+            </div>
+            <div class="col-sm-6 col-lg-2 d-grid">
+                <a href="{% url 'teacher_list' %}" class="btn btn-outline-secondary" style="min-height: 48px; border-radius: 14px;">Clear</a>
+            </div>
+        </form>
+
+        {% if query %}
+            <div class="alert alert-light border mb-4" role="alert">
+                Showing results for <strong>{{ query }}</strong>
+            </div>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Employee ID</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Hire Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for teacher in teachers %}
+                        <tr>
+                            <td>
+                                <span class="teacher-name">{{ teacher.first_name }} {{ teacher.last_name }}</span>
+                                <div class="teacher-meta">Active teacher profile</div>
+                            </td>
+                            <td>
+                                <span class="employee-id-pill">{{ teacher.employee_id }}</span>
+                            </td>
+                            <td>{{ teacher.email }}</td>
+                            <td>
+                                {% if teacher.phone %}
+                                    {{ teacher.phone }}
+                                {% else %}
+                                    <span class="text-secondary">Not set</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if teacher.hire_date %}
+                                    {{ teacher.hire_date|date:"M d, Y" }}
+                                {% else %}
+                                    <span class="text-secondary">Not set</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <h3 class="h5 mb-2">No teachers found</h3>
+                                <p class="mb-0">Try a different search term, or clear the current search.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center py-4 mt-5" style="font-size:13px;color:#94a3b8;border-top:1px solid #e2e8f0;background:#f8fafc;">
+    &copy; 2026 <strong>The SoftWorks</strong>. All Rights Reserved.
+</footer>
+</body>
+</html>

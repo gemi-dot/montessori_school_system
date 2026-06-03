@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Voucher {{ expense.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #111827; margin: 0; padding: 24px; }
+        .sheet { max-width: 780px; margin: 0 auto; border: 1px solid #d1d5db; border-radius: 10px; padding: 20px; }
+        .row { display: flex; justify-content: space-between; gap: 20px; }
+        .line { border-top: 1px solid #d1d5db; margin: 14px 0; }
+        .detail { display: flex; justify-content: space-between; padding: 4px 0; }
+        .muted { color: #6b7280; }
+        .amount { font-size: 30px; font-weight: 700; color: #991b1b; }
+        .print-controls { margin-top: 18px; }
+        @media print {
+            .print-controls { display: none; }
+            body { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="sheet">
+    <div class="row">
+        <div>
+            <h1>Expense Voucher</h1>
+            <p class="muted">Montessori School System</p>
+        </div>
+        <div style="text-align:right;">
+            <h2>Voucher #{{ expense.id }}</h2>
+            <p class="muted">Printed: {{ printed_on|date:"M d, Y g:i A" }}</p>
+        </div>
+    </div>
+
+    <div class="line"></div>
+
+    <div class="detail"><span>Expense Date</span><strong>{{ expense.expense_date|date:"M d, Y" }}</strong></div>
+    <div class="detail"><span>Category</span><strong>{{ expense.category.name }}</strong></div>
+    <div class="detail"><span>Description</span><strong>{{ expense.description }}</strong></div>
+    <div class="detail"><span>Expense Type</span><strong>{{ expense.get_expense_type_display }}</strong></div>
+    <div class="detail"><span>Payment Method</span><strong>{{ expense.get_method_display }}</strong></div>
+    <div class="detail"><span>Reference</span><strong>{{ expense.reference|default:"-" }}</strong></div>
+    <div class="detail"><span>Vendor / Payee</span><strong>{{ expense.vendor|default:"-" }}</strong></div>
+    <div class="detail"><span>Paid By</span><strong>{{ expense.paid_by|default:"-" }}</strong></div>
+    <div class="detail"><span>School Year</span><strong>{% if expense.school_year %}{{ expense.school_year.name }}{% else %}-{% endif %}</strong></div>
+
+    <div class="line"></div>
+
+    <p class="muted">Amount</p>
+    <p class="amount">{{ expense.amount|floatformat:2 }}</p>
+
+    {% if expense.notes %}
+        <div class="line"></div>
+        <p><strong>Notes:</strong> {{ expense.notes }}</p>
+    {% endif %}
+
+    <div class="print-controls">
+        <button onclick="window.print()">Print Voucher</button>
+    </div>
+</div>
+</body>
+</html>

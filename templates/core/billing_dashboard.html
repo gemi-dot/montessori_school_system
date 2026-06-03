@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #eef2ff;
+            --bg-bottom: #f8fafc;
+            --ink: #0b1f39;
+            --muted: #5f7187;
+            --line: rgba(120, 145, 170, 0.25);
+            --hero-start: #3b0764;
+            --hero-mid: #5b21b6;
+            --hero-end: #7c3aed;
+            --panel-glow: 0 14px 36px rgba(15, 44, 78, 0.09);
+        }
+        body {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 0%, rgba(59, 130, 246, 0.12), transparent 40%),
+                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            min-height: 100vh;
+        }
+        .page-shell { max-width: 1220px; }
+        .hero {
+            background: linear-gradient(130deg, var(--hero-start), var(--hero-mid) 50%, var(--hero-end));
+            color: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 22px 52px rgba(10, 32, 62, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .panel {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: var(--panel-glow);
+        }
+        .search-input,
+        .search-input:focus {
+            border-radius: 14px;
+            min-height: 48px;
+            box-shadow: none;
+            border-color: #c6d5e5;
+        }
+        .search-input:focus {
+            border-color: #a78bfa;
+            box-shadow: 0 0 0 0.2rem rgba(139, 92, 246, 0.15);
+        }
+        .summary-badge {
+            background: #f3e8ff;
+            color: #6b21a8;
+            border: 1px solid #e9d5ff;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .table thead th {
+            border-bottom: 1px solid #dbe7f5;
+            color: #43607f;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: #faf5ff;
+            vertical-align: middle;
+        }
+        .table tbody tr {
+            vertical-align: top;
+            border-bottom: 1px solid #ebf1f8;
+        }
+        .table tbody tr:hover { background: #fdfcff; }
+        .student-name { font-weight: 700; color: var(--ink); }
+        .student-meta { color: var(--muted); font-size: 14px; }
+        .breakdown-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            min-width: 200px;
+        }
+        .breakdown-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 2px 0;
+            font-size: 13px;
+            color: #475569;
+        }
+        .muted-empty { color: var(--muted); }
+        @media (max-width: 767.98px) {
+            .hero { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5 page-shell">
+    <div class="hero mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <p class="text-uppercase small mb-2" style="letter-spacing: 0.08em; color: #e9d5ff;">Billing & Validation</p>
+                <h1 class="h2 fw-bold mb-2">Billing Dashboard</h1>
+                <p class="mb-0 text-light">Review each student invoice, fee breakdown, and payment clearance status.</p>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{% url 'home' %}" class="btn btn-outline-light">Back to Dashboard</a>
+                <a href="{% url 'student_list' %}" class="btn btn-light">Student List</a>
+                <a href="{% url 'accounting_dashboard' %}" class="btn btn-warning">Accounting</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="panel p-3 text-center">
+                <div class="text-secondary small text-uppercase">Total Billings</div>
+                <div class="display-6 fw-bold">{{ billing_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="panel p-3 text-center">
+                <div class="text-secondary small text-uppercase">Validated</div>
+                <div class="display-6 fw-bold text-success">{{ validated_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="panel p-3 text-center">
+                <div class="text-secondary small text-uppercase">Pending / Partial</div>
+                <div class="display-6 fw-bold text-warning">{{ pending_count|add:partial_count }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="panel p-3 text-center">
+                <div class="text-secondary small text-uppercase">Not Assessed</div>
+                <div class="display-6 fw-bold text-muted">{{ not_assessed_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel p-4 p-md-5">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <h2 class="h4 mb-1">Invoice Register</h2>
+                <p class="text-secondary mb-0">Search by student, student ID, invoice number, or classroom.</p>
+            </div>
+            <div class="summary-badge">
+                {{ billings|length }} record{{ billings|length|pluralize }} shown
+            </div>
+        </div>
+
+        <form method="get" action="" class="row g-3 align-items-center mb-4">
+            <div class="col-lg-6">
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control search-input"
+                    placeholder="Search invoice, student name, student ID, or classroom"
+                    value="{{ query }}"
+                >
+            </div>
+            <div class="col-lg-3">
+                <select name="status" class="form-select search-input">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-1 d-grid">
+                <button type="submit" class="btn btn-primary" style="min-height: 48px; border-radius: 14px;">Filter</button>
+            </div>
+            <div class="col-sm-6 col-lg-2 d-grid">
+                <a href="{% url 'billing_dashboard' %}" class="btn btn-outline-secondary" style="min-height: 48px; border-radius: 14px;">Clear</a>
+            </div>
+        </form>
+
+        {% if query or status_filter %}
+            <div class="alert alert-light border mb-4" role="alert">
+                {% if query %}<strong>{{ query }}</strong>{% endif %}
+                {% if status_filter %}
+                    {% if query %} | {% endif %}
+                    Status: <strong>{{ status_filter }}</strong>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Invoice</th>
+                        <th>Fee Breakdown</th>
+                        <th>Total Due</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for billing in billings %}
+                        <tr>
+                            <td>
+                                <div class="student-name">{{ billing.enrollment.student.full_name }}</div>
+                                <div class="student-meta">{{ billing.enrollment.student.student_id }} • {{ billing.enrollment.classroom.name }} • {{ billing.enrollment.school_year.name }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{ billing.invoice_number }}</div>
+                                {% if billing.validated_at %}
+                                    <div class="student-meta">Validated {{ billing.validated_at|date:"M d, Y g:i A" }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if billing.fee_structure %}
+                                    <ul class="breakdown-list">
+                                        <li><span>Tuition</span><span>{{ billing.fee_structure.tuition_fee|floatformat:2 }}</span></li>
+                                        <li><span>Registration</span><span>{{ billing.fee_structure.registration_fee|floatformat:2 }}</span></li>
+                                        <li><span>Materials</span><span>{{ billing.fee_structure.materials_fee|floatformat:2 }}</span></li>
+                                        <li><span>Activities</span><span>{{ billing.fee_structure.activity_fee|floatformat:2 }}</span></li>
+                                        <li><span>Meals</span><span>{{ billing.fee_structure.meals_fee|floatformat:2 }}</span></li>
+                                        <li><span>Transport</span><span>{{ billing.fee_structure.transport_fee|floatformat:2 }}</span></li>
+                                        <li><span>Misc.</span><span>{{ billing.fee_structure.miscellaneous_fee|floatformat:2 }}</span></li>
+                                    </ul>
+                                {% else %}
+                                    <span class="muted-empty">No fee structure assigned yet</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ billing.total_due|floatformat:2 }}</td>
+                            <td>{{ billing.total_paid|floatformat:2 }}</td>
+                            <td>{{ billing.balance_due|floatformat:2 }}</td>
+                            <td>
+                                {% if billing.payment_status == "paid" %}
+                                    <span class="badge bg-success">Validated</span>
+                                {% elif billing.payment_status == "partial" %}
+                                    <span class="badge bg-warning text-dark">Partial</span>
+                                {% elif billing.payment_status == "pending" %}
+                                    <span class="badge bg-secondary">Pending</span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark border">Not Assessed</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-nowrap">
+                                <a href="{% url 'billing_detail' billing.id %}" class="btn btn-sm btn-outline-primary mb-2">Manage</a>
+                                <a href="{% url 'billing_invoice_print' billing.id %}" class="btn btn-sm btn-outline-dark mb-2" target="_blank">Invoice</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 muted-empty">
+                                <h3 class="h5 mb-2">No billing records found</h3>
+                                <p class="mb-0">Create a fee structure in the admin area, then generate or review invoices here.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center py-4 mt-5" style="font-size:13px;color:#94a3b8;border-top:1px solid #e2e8f0;background:#f8fafc;">
+    &copy; 2026 <strong>The SoftWorks</strong>. All Rights Reserved.
+</footer>
+</body>
+</html>

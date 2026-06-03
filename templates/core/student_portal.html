@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #e9f2fb;
+            --bg-bottom: #f6f9fc;
+            --ink: #0b1f39;
+            --muted: #5f7187;
+            --line: rgba(120, 145, 170, 0.25);
+            --hero-start: #0b2a4a;
+            --hero-mid: #15466e;
+            --hero-end: #2b6f98;
+            --panel-glow: 0 14px 36px rgba(15, 44, 78, 0.09);
+            --students-accent: #2563eb;
+            --classes-accent: #7c3aed;
+            --attendance-accent: #0ea5e9;
+        }
+        body {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 0%, rgba(14, 165, 233, 0.14), transparent 40%),
+                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            min-height: 100vh;
+        }
+        .page-shell {
+            max-width: 900px;
+        }
+        .hero {
+            background: linear-gradient(130deg, var(--hero-start), var(--hero-mid) 50%, var(--hero-end));
+            color: #fff;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 22px 52px rgba(10, 32, 62, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .panel {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: var(--panel-glow);
+            padding: 28px;
+        }
+        .tile {
+            border-radius: 14px;
+            border: 1px solid #cddaea;
+            padding: 16px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+            box-shadow: 0 8px 20px rgba(15, 44, 78, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+        .tile::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #94a3b8;
+        }
+        .tile.students::before { background: var(--students-accent); }
+        .tile.classes::before { background: var(--classes-accent); }
+        .tile.attendance::before { background: var(--attendance-accent); }
+        .table thead th {
+            border-bottom: 1px solid #dbe7f5;
+            color: #43607f;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: #f3f8ff;
+        }
+        .table tbody tr {
+            border-bottom: 1px solid #ebf1f8;
+        }
+        .table tbody tr:hover {
+            background: #f8fbff;
+        }
+        .portal-link {
+            color: var(--ink);
+        }
+        .portal-link:hover {
+            color: #1d4ed8;
+        }
+        .soft-badge {
+            display: inline-block;
+            border-radius: 999px;
+            padding: 6px 11px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid transparent;
+        }
+        .badge-present { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+        .badge-late { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+        .badge-absent { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+        .badge-excused { background: #e2e8f0; color: #334155; border-color: #cbd5e1; }
+        .btn-outline-light,
+        .btn-outline-primary,
+        .btn-primary {
+            font-weight: 600;
+        }
+        .btn-outline-primary {
+            border-width: 2px;
+        }
+        @media (max-width: 767.98px) {
+            .hero {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5 page-shell">
+    <div class="hero mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <p class="text-uppercase small mb-2" style="letter-spacing: 0.08em; color: #cbd5e1;">Portal Access</p>
+                <h1 class="h2 fw-bold mb-2">Student Portal</h1>
+                <p class="mb-0 text-light">
+                    Active School Year:
+                    {% if active_school_year %}
+                        <strong>{{ active_school_year.name }}</strong>
+                    {% else %}
+                        <strong>Not set</strong>
+                    {% endif %}
+                </p>
+            </div>
+            <div>
+                <a href="{% url 'home' %}" class="btn btn-outline-light">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="tile students h-100">
+                <h2 class="h6 mb-1">Active Students</h2>
+                <p class="display-6 fw-bold mb-0">{{ student_count }}</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="tile classes h-100">
+                <h2 class="h6 mb-1">Active Classes</h2>
+                <p class="display-6 fw-bold mb-0">{{ classroom_count }}</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="tile attendance h-100">
+                <h2 class="h6 mb-1">Attendance Today</h2>
+                <p class="display-6 fw-bold mb-0">{{ today_attendance_count }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel mb-4">
+        <h2 class="h4 mb-3">Recently Added Students</h2>
+        {% if recent_students %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Student ID</th>
+                            <th>Admission Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in recent_students %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'student_detail' student.student_id %}" class="text-decoration-none fw-semibold portal-link">
+                                        {{ student.full_name }}
+                                    </a>
+                                </td>
+                                <td>{{ student.student_id }}</td>
+                                <td>{{ student.admission_date|date:"M d, Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-secondary mb-0">No students available yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="panel">
+        <h2 class="h4 mb-3">Recent Attendance Activity</h2>
+        {% if recent_attendance %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Student</th>
+                            <th>Class</th>
+                            <th>Status</th>
+                            <th>Time In</th>
+                            <th>Time Out</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rec in recent_attendance %}
+                            <tr>
+                                <td>{{ rec.attendance_date|date:"M d, Y" }}</td>
+                                <td>{{ rec.enrollment.student.full_name }}</td>
+                                <td>{{ rec.enrollment.classroom.name }}</td>
+                                <td>
+                                    <span class="soft-badge badge-{{ rec.status }}">{{ rec.get_status_display }}</span>
+                                </td>
+                                <td>{% if rec.time_in %}{{ rec.time_in|time:"g:i A" }}{% else %}-{% endif %}</td>
+                                <td>{% if rec.time_out %}{{ rec.time_out|time:"g:i A" }}{% else %}-{% endif %}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-secondary mb-0">No attendance records available yet.</p>
+        {% endif %}
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="tile">
+                    <h3 class="h6 mb-1">Quick Access</h3>
+                    <p class="mb-0 text-secondary">Open full student directory for details.</p>
+                    <a href="{% url 'student_list' %}" class="btn btn-sm btn-primary mt-2">Open Student List</a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="tile">
+                    <h3 class="h6 mb-1">Monitor Attendance</h3>
+                    <p class="mb-0 text-secondary">Review attendance by date, class, and status.</p>
+                    <a href="{% url 'attendance_monitor' %}" class="btn btn-sm btn-outline-primary mt-2">Open Attendance Monitor</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center py-4 mt-5" style="font-size:13px;color:#94a3b8;border-top:1px solid #e2e8f0;background:#f8fafc;">
+    &copy; 2026 <strong>The SoftWorks</strong>. All Rights Reserved.
+</footer>
+</body>
+</html>

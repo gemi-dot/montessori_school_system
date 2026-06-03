@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Montessori Activities</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-top: #e9f2fb;
+            --bg-bottom: #f6f9fc;
+            --ink: #0b1f39;
+            --muted: #5f7187;
+            --line: rgba(120, 145, 170, 0.25);
+            --hero-start: #0b2a4a;
+            --hero-mid: #15466e;
+            --hero-end: #2b6f98;
+            --panel-glow: 0 14px 36px rgba(15, 44, 78, 0.09);
+            --category-bg: #ecfeff;
+            --category-text: #0f766e;
+        }
+        body {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.12), transparent 35%),
+                radial-gradient(circle at 85% 0%, rgba(14, 165, 233, 0.14), transparent 40%),
+                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+            min-height: 100vh;
+        }
+        .page-shell {
+            max-width: 1180px;
+        }
+        .hero {
+            background: linear-gradient(130deg, var(--hero-start), var(--hero-mid) 50%, var(--hero-end));
+            color: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 22px 52px rgba(10, 32, 62, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .panel {
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            box-shadow: var(--panel-glow);
+        }
+        .search-input,
+        .search-input:focus,
+        .form-select {
+            border-radius: 14px;
+            min-height: 48px;
+            box-shadow: none;
+            border-color: #c6d5e5;
+        }
+        .search-input:focus,
+        .form-select:focus {
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.15);
+        }
+        .summary-badge {
+            background: #eef5ff;
+            color: #1e3a8a;
+            border: 1px solid #c6dafe;
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .table thead th {
+            border-bottom: 1px solid #dbe7f5;
+            color: #43607f;
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: #f3f8ff;
+        }
+        .table tbody tr {
+            vertical-align: middle;
+            border-bottom: 1px solid #ebf1f8;
+        }
+        .table tbody tr:hover {
+            background: #f8fbff;
+        }
+        .activity-title {
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .activity-meta {
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .category-pill {
+            display: inline-block;
+            background: var(--category-bg);
+            color: var(--category-text);
+            border: 1px solid #99f6e4;
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .empty-state {
+            padding: 48px 24px;
+            text-align: center;
+            color: var(--muted);
+        }
+        .observation-preview {
+            max-width: 360px;
+            color: #475569;
+        }
+        .btn-outline-light,
+        .btn-outline-secondary,
+        .btn-primary {
+            font-weight: 600;
+        }
+        .btn-outline-secondary {
+            border-width: 2px;
+        }
+        @media (max-width: 767.98px) {
+            .hero {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container py-5 page-shell">
+    <div class="hero mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <p class="text-uppercase small mb-2" style="letter-spacing: 0.08em; color: #cbd5e1;">Progress Tracking</p>
+                <h1 class="h2 fw-bold mb-2">Montessori Activities</h1>
+                <p class="mb-0 text-light">Review observations, progress notes, and learning activities by student and category.</p>
+            </div>
+            <div>
+                <a href="{% url 'home' %}" class="btn btn-outline-light">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel p-4 p-md-5">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <h2 class="h4 mb-1">Activity Overview</h2>
+                <p class="text-secondary mb-0">Search by student, title, observation text, class, or category.</p>
+            </div>
+            <div class="summary-badge">
+                {{ activities|length }} activit{{ activities|length|pluralize:"y,ies" }} found
+            </div>
+        </div>
+
+        <form method="get" action="" class="row g-3 align-items-center mb-4">
+            <div class="col-lg-6">
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control search-input"
+                    placeholder="Search by student, title, category, or classroom"
+                    value="{{ query }}"
+                >
+            </div>
+            <div class="col-lg-3">
+                <select name="category" class="form-select">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if category_id == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-1 d-grid">
+                <button type="submit" class="btn btn-primary" style="min-height: 48px; border-radius: 14px;">Search</button>
+            </div>
+            <div class="col-sm-6 col-lg-2 d-grid">
+                <a href="{% url 'activity_list' %}" class="btn btn-outline-secondary" style="min-height: 48px; border-radius: 14px;">Clear</a>
+            </div>
+        </form>
+
+        {% if query or category_id %}
+            <div class="alert alert-light border mb-4" role="alert">
+                Filters applied{% if query %}: <strong>{{ query }}</strong>{% endif %}{% if category_id and query %} and {% elif category_id %}: {% endif %}{% if category_id %}<strong>category selected</strong>{% endif %}
+            </div>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Activity</th>
+                        <th>Student</th>
+                        <th>Category</th>
+                        <th>Class</th>
+                        <th>Date</th>
+                        <th>Recorded By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activity in activities %}
+                        <tr>
+                            <td>
+                                <div class="activity-title">{{ activity.title }}</div>
+                                <div class="activity-meta observation-preview">{{ activity.observation|truncatechars:100 }}</div>
+                            </td>
+                            <td>
+                                <div class="activity-title">{{ activity.enrollment.student.full_name }}</div>
+                                <div class="activity-meta">{{ activity.enrollment.student.student_id }}</div>
+                            </td>
+                            <td>
+                                <span class="category-pill">{{ activity.category.name }}</span>
+                            </td>
+                            <td>{{ activity.enrollment.classroom.name }}</td>
+                            <td>{{ activity.activity_date|date:"M d, Y" }}</td>
+                            <td>
+                                {% if activity.recorded_by %}
+                                    {{ activity.recorded_by.first_name }} {{ activity.recorded_by.last_name }}
+                                {% else %}
+                                    <span class="text-secondary">Not set</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <h3 class="h5 mb-2">No activities found</h3>
+                                <p class="mb-2">There are no Montessori activity records matching the current filters.</p>
+                                <p class="mb-0">You can add activity records from the admin panel under Activity Categories and Activities.</p>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<footer class="text-center py-4 mt-5" style="font-size:13px;color:#94a3b8;border-top:1px solid #e2e8f0;background:#f8fafc;">
+    &copy; 2026 <strong>The SoftWorks</strong>. All Rights Reserved.
+</footer>
+</body>
+</html>
